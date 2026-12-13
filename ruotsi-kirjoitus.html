@@ -84,7 +84,7 @@ input.wrong{border-color:var(--no);background:var(--nobg)}
 
 <section id="futuuri">
   <h2>2. Futuuri</h2>
-  <p>Täydennä puuttuva kohta ruotsiksi. Suluissa on vihje suomeksi.</p>
+  <p>Täydennä puuttuva kohta ruotsiksi. Suluissa on vihje suomeksi. Lopussa käännetään kokonaisia lauseita.</p>
   <table>
     <tr><td><b>ska</b> + perusmuoto</td><td>aikomus</td></tr>
     <tr><td><b>kommer att</b> + perusmuoto</td><td>ennuste, johon tekijä ei voi vaikuttaa</td></tr>
@@ -158,6 +158,15 @@ const GAPS = [
  ['Det ___ snöa mycket.', '(tulee satamaan)', ['kommer att']],
  ['Ronya börjar i gymnasiet ___.', '(syksyllä)', ['på hösten']],
  ['Jag ___ söka till gymnasiet.', '(aion hakea)', ['ska']],
+ ['Vad ___ du göra efter nian?', '(aiot)', ['ska']],
+ ['Det ___ regna i morgon.', '(tulee sataa)', ['kommer att']],
+ ['Vi ___ att få slutbetyget i juni.', '(tulemme)', ['kommer']],
+ ['Han ska ___ gymnasiet.', '(valita)', ['välja']],
+ ['Hon ska ___ till merkonom.', '(opiskella)', ['studera']],
+ ['Jag börjar i yrkesskolan ___.', '(elokuussa)', ['i augusti']],
+ ['Kirjoita ruotsiksi: Aion hakea lukioon.', '', ['Jag ska söka till gymnasiet.']],
+ ['Kirjoita ruotsiksi: Huomenna tulee sataa.', '', ['Det kommer att regna i morgon.', 'I morgon kommer det att regna.']],
+ ['Kirjoita ruotsiksi: Mitä aiot tehdä yhdeksännen luokan jälkeen?', '', ['Vad ska du göra efter nian?']],
 ];
 
 /* ---------- Checking. Case, extra spaces, dashes and punctuation do not matter; å, ä and ö do. ---------- */
@@ -284,7 +293,8 @@ $('dir').addEventListener('change', nextWord);
 /* ---------- Futuuri gaps ---------- */
 GAPS.forEach(([text, tip, acc], i) => {
   const box = el('div', { className: 'gap' });
-  box.append(el('p', null, text + ' ' + tip));
+  box.append(el('p', null, tip ? text + ' ' + tip : text));
+  const full = text.includes('___') ? text.replace('___', acc[0]) : acc[0];
   const inp = el('input', { type: 'text', autocomplete: 'off', spellcheck: false });
   inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off');
   inp.setAttribute('aria-label', 'Täydennä: ' + text);
@@ -294,10 +304,10 @@ GAPS.forEach(([text, tip, acc], i) => {
   const go = () => {
     const [v, msg] = verdict(inp.value, acc, true);
     if (v === 'empty') { fb.textContent = 'Kirjoita ensin vastaus.'; return; }
-    if (v === 'ok') { inp.className = 'right'; fb.textContent = 'Oikein! ' + text.replace('___', acc[0]); after.replaceChildren(); return; }
-    inp.className = 'wrong'; fb.textContent = v === 'near' ? msg : 'Ei vielä. Katso suluissa oleva vihje.';
+    if (v === 'ok') { inp.className = 'right'; fb.textContent = 'Oikein! ' + full; after.replaceChildren(); return; }
+    inp.className = 'wrong'; fb.textContent = v === 'near' ? msg : (tip ? 'Ei vielä. Katso suluissa oleva vihje.' : 'Ei vielä. Tarkista sanajärjestys ja verbin muoto.');
     const r = el('button', { type: 'button', className: 'primary' }, 'Näytä vastaus');
-    r.addEventListener('click', () => { fb.textContent = 'Oikea vastaus: ' + text.replace('___', acc[0]); after.replaceChildren(); });
+    r.addEventListener('click', () => { fb.textContent = 'Oikea vastaus: ' + full; after.replaceChildren(); });
     after.replaceChildren(r);
   };
   b.addEventListener('click', go);
